@@ -82,7 +82,7 @@ other things.  For these drivers see:
 Constructor
 -----------
 
-.. class:: I2S(id, *, sck, ws, sd, mck=None, mode, bits, format, rate, ibuf)
+.. class:: I2S(id, *, sck, ws, sd, mck=None, mck_multiplier=256, mode, bits, format, rate, ibuf)
 
    Construct an I2S object of the given id:
 
@@ -94,7 +94,9 @@ Constructor
      - ``ws`` is a pin object for the word select line
      - ``sd`` is a pin object for the serial data line
      - ``mck`` is a pin object for the master clock line;
-       master clock frequency is sampling rate * 256
+       master clock frequency is sampling rate * ``mck_multiplier``
+     - ``mck_multiplier`` sets the master clock frequency as a multiple of the
+       sampling rate; this parameter is supported by only some ports
      - ``mode`` specifies receive or transmit
      - ``bits`` specifies sample size (bits), 16 or 32
      - ``format`` specifies channel format, STEREO or MONO

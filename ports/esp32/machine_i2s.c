@@ -74,6 +74,8 @@ typedef struct _machine_i2s_obj_t {
     mp_hal_pin_obj_t sck;
     mp_hal_pin_obj_t ws;
     mp_hal_pin_obj_t sd;
+    mp_hal_pin_obj_t mck;
+    i2s_mclk_multiple_t mck_multiplier;
     i2s_dir_t mode;
     i2s_data_bit_width_t bits;
     format_t format;
@@ -309,6 +311,19 @@ static void mp_machine_i2s_init_helper(machine_i2s_obj_t *self, mp_arg_val_t *ar
     int8_t sck = args[ARG_sck].u_obj == MP_OBJ_NULL ? -1 : machine_pin_get_id(args[ARG_sck].u_obj);
     int8_t ws = args[ARG_ws].u_obj == MP_OBJ_NULL ? -1 : machine_pin_get_id(args[ARG_ws].u_obj);
     int8_t sd = args[ARG_sd].u_obj == MP_OBJ_NULL ? -1 : machine_pin_get_id(args[ARG_sd].u_obj);
+    int8_t mck = args[ARG_mck].u_obj == mp_const_none ? I2S_GPIO_UNUSED : machine_pin_get_id(args[ARG_mck].u_obj);
+    int mck_multiplier = args[ARG_mck_multiplier].u_int;
+    if (mck_multiplier != I2S_MCLK_MULTIPLE_128 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_192 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_256 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_384 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_512 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_576 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_768 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_1024 &&
+        mck_multiplier != I2S_MCLK_MULTIPLE_1152) {
+        mp_raise_ValueError(MP_ERROR_TEXT("invalid mck_multiplier"));
+    }
 
     // is Mode valid?
     int8_t mode = args[ARG_mode].u_int;
@@ -340,6 +355,8 @@ static void mp_machine_i2s_init_helper(machine_i2s_obj_t *self, mp_arg_val_t *ar
     self->sck = sck;
     self->ws = ws;
     self->sd = sd;
+    self->mck = mck;
+    self->mck_multiplier = mck_multiplier;
     self->mode = mode;
     self->bits = bits;
     self->format = format;
@@ -375,7 +392,7 @@ static void mp_machine_i2s_init_helper(machine_i2s_obj_t *self, mp_arg_val_t *ar
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(self->rate),
         .slot_cfg = slot_cfg,
         .gpio_cfg = {
-            .mclk = I2S_GPIO_UNUSED,
+            .mclk = self->mck,
             .bclk = self->sck,
             .ws = self->ws,
             .invert_flags = {
@@ -385,6 +402,7 @@ static void mp_machine_i2s_init_helper(machine_i2s_obj_t *self, mp_arg_val_t *ar
             },
         },
     };
+    std_cfg.clk_cfg.mclk_multiple = self->mck_multiplier;
 
     if (mode == MICROPY_PY_MACHINE_I2S_CONSTANT_TX) {
         std_cfg.gpio_cfg.dout = self->sd;

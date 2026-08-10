@@ -85,6 +85,9 @@ enum {
     ARG_sd,
     #if MICROPY_PY_MACHINE_I2S_MCK
     ARG_mck,
+    #if MICROPY_PY_MACHINE_I2S_MCK_MULTIPLIER
+    ARG_mck_multiplier,
+    #endif
     #endif
     ARG_mode,
     ARG_bits,
@@ -348,6 +351,9 @@ MP_NOINLINE static void machine_i2s_init_helper(machine_i2s_obj_t *self, size_t 
         { MP_QSTR_sd,       MP_ARG_KW_ONLY | MP_ARG_REQUIRED | MP_ARG_OBJ,   {.u_obj = MP_OBJ_NULL} },
         #if MICROPY_PY_MACHINE_I2S_MCK
         { MP_QSTR_mck,      MP_ARG_KW_ONLY | MP_ARG_OBJ,   {.u_obj = mp_const_none} },
+        #if MICROPY_PY_MACHINE_I2S_MCK_MULTIPLIER
+        { MP_QSTR_mck_multiplier, MP_ARG_KW_ONLY | MP_ARG_INT, {.u_int = 256} },
+        #endif
         #endif
         { MP_QSTR_mode,     MP_ARG_KW_ONLY | MP_ARG_REQUIRED | MP_ARG_INT,   {.u_int = -1} },
         { MP_QSTR_bits,     MP_ARG_KW_ONLY | MP_ARG_REQUIRED | MP_ARG_INT,   {.u_int = -1} },
