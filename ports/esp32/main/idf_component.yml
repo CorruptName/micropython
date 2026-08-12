@@ -11,6 +11,11 @@ dependencies:
     rules:
       - if: "target == esp32p4"
     version: "0.15.2"
+  espressif/esp_hosted:
+    rules:
+      - if: "target == esp32p4"
+    git: https://github.com/CorruptName/esp-hosted-mcu.git
+    version: dd95bdf3316fc8c6110b387855033a26c0aa2447
   espressif/lan867x:
     version: "~1.0.0"
     rules:
@@ -18,13 +23,3 @@ dependencies:
       - if: "idf_version >=5.3"
   idf:
     version: ">=5.2.0"
-
-overrides:
-  - espressif/esp_hosted:
-      with:
-        espressif/esp_hosted:
-          git: https://github.com/CorruptName/esp-hosted-mcu.git
-          version: dd95bdf3316fc8c6110b387855033a26c0aa2447
-          rules:
-            - if: "target == esp32p4"
-      reason: "ESP32-P4 ESP-NOW proxy support"
