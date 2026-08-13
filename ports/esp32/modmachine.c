@@ -311,6 +311,9 @@ static mp_obj_t machine_wake_reason(size_t n_args, const mp_obj_t *pos_args, mp_
 static MP_DEFINE_CONST_FUN_OBJ_KW(machine_wake_reason_obj, 0,  machine_wake_reason);
 
 MP_NORETURN static void mp_machine_reset(void) {
+    #if MICROPY_PY_MACHINE_PWM
+    machine_pwm_quiesce_all();
+    #endif
     esp_restart();
 }
 

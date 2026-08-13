@@ -181,6 +181,10 @@ soft_reset:
 
 soft_reset_exit:
 
+    #if MICROPY_PY_MACHINE_PWM
+    machine_pwm_quiesce_all();
+    #endif
+
     #if MICROPY_BLUETOOTH_NIMBLE
     mp_bluetooth_deinit();
     #endif

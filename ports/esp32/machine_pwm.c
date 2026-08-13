@@ -180,6 +180,18 @@ static void pwm_deinit(int mode, int channel, int level) {
     }
 }
 
+void machine_pwm_quiesce_all(void) {
+    if (pwm_inited) {
+        for (int mode = 0; mode < LEDC_SPEED_MODE_MAX; ++mode) {
+            for (int channel = 0; channel < LEDC_CHANNEL_MAX; ++channel) {
+                if (chans[mode][channel].pin >= 0) {
+                    check_esp_err(ledc_stop(mode, channel, 0));
+                }
+            }
+        }
+    }
+}
+
 // This called from Ctrl-D soft reboot
 void machine_pwm_deinit_all(void) {
     if (pwm_inited) {
